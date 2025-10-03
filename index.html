@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trò Chơi Trung Thu - Đoán Nhân Vật</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(
+          135deg,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f3460 100%
+        );
+        color: #fff;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      .moon-bg {
+        position: fixed;
+        top: 50px;
+        right: 50px;
+        font-size: 150px;
+        opacity: 0.1;
+        animation: float 6s ease-in-out infinite;
+        z-index: 0;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        position: relative;
+        z-index: 1;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        background: linear-gradient(45deg, #ffd700, #ffed4e);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .subtitle {
+        text-align: center;
+        font-size: 1.2em;
+        margin-bottom: 30px;
+        color: #ffd700;
+        opacity: 0.9;
+      }
+
+      /* View Toggle */
+      .view-toggle {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .view-btn {
+        padding: 12px 30px;
+        font-size: 1.1em;
+        border: 2px solid #ffd700;
+        background: rgba(255, 215, 0, 0.1);
+        color: #ffd700;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: bold;
+      }
+
+      .view-btn:hover {
+        background: rgba(255, 215, 0, 0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+      }
+
+      .view-btn.active {
+        background: linear-gradient(45deg, #ffd700, #ffed4e);
+        color: #1a1a2e;
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+      }
+
+      /* Teams Section */
+      .teams {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 30px;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      .team {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        min-width: 150px;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+      }
+
+      .team.active {
+        border-color: #ffd700;
+        box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        transform: scale(1.05);
+      }
+
+      .team h3 {
+        font-size: 1.3em;
+        margin-bottom: 10px;
+        color: #ffd700;
+      }
+
+      .score {
+        font-size: 2.5em;
+        font-weight: bold;
+        color: #fff;
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+      }
+
+      /* Card Drawing View */
+      .card-view {
+        display: none;
+      }
+
+      .card-view.active {
+        display: block;
+      }
+
+      .card-display {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 3px solid #ffd700;
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .card-image {
+        width: 300px;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 15px;
+        margin: 20px auto;
+        display: block;
+        border: 3px solid #ffd700;
+        box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+      }
+
+      .card-title {
+        font-size: 3em;
+        color: #ffd700;
+        margin-bottom: 20px;
+        text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+      }
+
+      .card-hint {
+        font-size: 1.5em;
+        color: #fff;
+        line-height: 1.6;
+        margin-top: 20px;
+      }
+
+      /* Timer View */
+      .timer-view {
+        display: none;
+      }
+
+      .timer-view.active {
+        display: block;
+      }
+
+      .timer-display {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 3px solid #ffd700;
+        border-radius: 20px;
+        padding: 60px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .timer {
+        font-size: 8em;
+        font-weight: bold;
+        color: #ffd700;
+        text-shadow: 0 0 30px rgba(255, 215, 0, 0.7);
+        margin-bottom: 30px;
+      }
+
+      .timer.warning {
+        color: #ff6b6b;
+        animation: pulse 1s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      /* Reveal View */
+      .reveal-view {
+        display: none;
+      }
+
+      .reveal-view.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .reveal-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 3px solid #ffd700;
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3),
+          0 0 50px rgba(255, 215, 0, 0.3);
+      }
+
+      .reveal-title {
+        font-size: 3.5em;
+        color: #ffd700;
+        margin-bottom: 30px;
+        text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+        animation: glow 2s ease-in-out infinite;
+      }
+
+      @keyframes glow {
+        0%,
+        100% {
+          text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+        }
+        50% {
+          text-shadow: 0 0 50px rgba(255, 215, 0, 1);
+        }
+      }
+
+      .reveal-image {
+        width: 400px;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 20px;
+        margin: 30px auto;
+        display: block;
+        border: 4px solid #ffd700;
+        box-shadow: 0 10px 30px rgba(255, 215, 0, 0.5);
+      }
+
+      .reveal-info {
+        font-size: 1.3em;
+        color: #fff;
+        line-height: 1.8;
+        text-align: left;
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 15px;
+      }
+
+      .reveal-info li {
+        margin-bottom: 15px;
+        list-style-position: inside;
+      }
+
+      /* Game Over View */
+      .gameover-view {
+        display: none;
+      }
+
+      .gameover-view.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .gameover-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 3px solid #ffd700;
+        border-radius: 20px;
+        padding: 60px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3),
+          0 0 50px rgba(255, 215, 0, 0.3);
+      }
+
+      .gameover-title {
+        font-size: 4em;
+        color: #ffd700;
+        margin-bottom: 40px;
+        text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+      }
+
+      .final-scores {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+      }
+
+      .final-team {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 15px;
+        min-width: 200px;
+        border: 2px solid rgba(255, 215, 0, 0.3);
+      }
+
+      .final-team.winner {
+        border: 3px solid #ffd700;
+        box-shadow: 0 0 40px rgba(255, 215, 0, 0.6);
+        transform: scale(1.1);
+        background: rgba(255, 215, 0, 0.2);
+      }
+
+      .final-team h3 {
+        font-size: 1.8em;
+        margin-bottom: 15px;
+        color: #ffd700;
+      }
+
+      .final-score {
+        font-size: 3.5em;
+        font-weight: bold;
+        color: #fff;
+      }
+
+      .winner-badge {
+        font-size: 3em;
+        margin-top: 15px;
+      }
+
+      /* Buttons */
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        padding: 15px 40px;
+        font-size: 1.2em;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(45deg, #ffd700, #ffed4e);
+        color: #1a1a2e;
+        box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 215, 0, 0.6);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        border: 2px solid #ffd700;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-3px);
+      }
+
+      .btn-danger {
+        background: linear-gradient(45deg, #ff6b6b, #ff8787);
+        color: #fff;
+      }
+
+      .btn-danger:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+      }
+
+      .btn-success {
+        background: linear-gradient(45deg, #51cf66, #69db7c);
+        color: #fff;
+      }
+
+      .btn-success:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(81, 207, 102, 0.4);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        border: 3px solid #ffd700;
+        box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+        max-width: 500px;
+      }
+
+      .modal-content h2 {
+        font-size: 2em;
+        margin-bottom: 30px;
+        color: #ffd700;
+      }
+
+      .team-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .team-btn {
+        padding: 15px 30px;
+        font-size: 1.2em;
+        border-radius: 15px;
+        border: 2px solid #ffd700;
+        background: rgba(255, 215, 0, 0.1);
+        color: #ffd700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .team-btn:hover {
+        background: linear-gradient(45deg, #ffd700, #ffed4e);
+        color: #1a1a2e;
+        transform: scale(1.05);
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 1.8em;
+        }
+
+        .timer {
+          font-size: 5em;
+        }
+
+        .card-title,
+        .reveal-title {
+          font-size: 2em;
+        }
+
+        .card-image,
+        .reveal-image {
+          width: 250px;
+          height: 250px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="moon-bg">🌕</div>
+
+    <div class="container">
+      <h1>🏮 Trò Chơi Trung Thu 🏮</h1>
+      <p class="subtitle">Đoán Đồ Vật & Nhân Vật</p>
+
+      Teams Display
+      <div class="teams">
+        <div class="team" id="team1">
+          <h3>Đội 1</h3>
+          <div class="score" id="score1">0</div>
+        </div>
+        <div class="team" id="team2">
+          <h3>Đội 2</h3>
+          <div class="score" id="score2">0</div>
+        </div>
+        <div class="team" id="team3">
+          <h3>Đội 3</h3>
+          <div class="score" id="score3">0</div>
+        </div>
+      </div>
+
+      View Toggle
+      <div class="view-toggle">
+        <button class="view-btn active" onclick="switchView('card')">
+          📋 Bốc Thẻ
+        </button>
+        <button class="view-btn" onclick="switchView('timer')">
+          ⏱️ Đếm Ngược
+        </button>
+      </div>
+
+      Card Drawing View
+      <div class="card-view active">
+        <div class="card-display">
+          <h2 style="color: #ffd700; margin-bottom: 20px">
+            Đội <span id="currentTeamCard">1</span> - Người Miêu Tả
+          </h2>
+          <img
+            id="cardImage"
+            class="card-image"
+            src="./img/BocThe.png"
+            alt="Hình minh họa"
+          />
+          <div class="card-title" id="cardTitle">---</div>
+          <div class="card-hint" id="cardHint">Nhấn "Bốc Thẻ" để bắt đầu</div>
+        </div>
+        <div class="controls">
+          <button class="btn-primary" onclick="drawCard()">🎴 Bốc Thẻ</button>
+        </div>
+      </div>
+
+      Timer View
+      <div class="timer-view">
+        <div class="timer-display">
+          <h2 style="color: #ffd700; margin-bottom: 20px">
+            Đội <span id="currentTeamTimer">1</span> Đang Miêu Tả
+          </h2>
+          <div class="timer" id="timer">60</div>
+          <p style="font-size: 1.5em; color: #ffd700">giây</p>
+        </div>
+        <div class="controls">
+          <button class="btn-primary" id="startBtn" onclick="startTimer()">
+            ▶️ Bắt Đầu
+          </button>
+          <button class="btn-success" onclick="correctGuess()">
+            ✅ Đúng Rồi!
+          </button>
+          <button class="btn-danger" onclick="skipQuestion()">⏭️ Bỏ Qua</button>
+        </div>
+      </div>
+
+      Reveal View
+      <div class="reveal-view">
+        <div class="reveal-card">
+          <div class="reveal-title" id="revealTitle">---</div>
+          <img
+            id="revealImage"
+            class="reveal-image"
+            src="./img/BocThe.png"
+            alt="Hình minh họa"
+          />
+          <ul class="reveal-info" id="revealInfo"></ul>
+        </div>
+        <div class="controls">
+          <button class="btn-primary" onclick="nextRound()">
+            ➡️ Tiếp Theo
+          </button>
+        </div>
+      </div>
+
+      Game Over View
+      <div class="gameover-view">
+        <div class="gameover-card">
+          <div class="gameover-title">🎉 Kết Thúc Trò Chơi! 🎉</div>
+          <div class="final-scores" id="finalScores"></div>
+        </div>
+        <div class="controls">
+          <button class="btn-primary" onclick="restartGame()">
+            🔄 Chơi Lại
+          </button>
+        </div>
+      </div>
+    </div>
+
+    Team Selection Modal
+    <div class="modal" id="teamModal">
+      <div class="modal-content">
+        <h2>Đội nào đoán đúng?</h2>
+        <div class="team-buttons">
+          <button class="team-btn" onclick="awardPoint(1)">Đội 1</button>
+          <button class="team-btn" onclick="awardPoint(2)">Đội 2</button>
+          <button class="team-btn" onclick="awardPoint(3)">Đội 3</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // <CHANGE> Updated riddles to be all Mid-Autumn Festival themed
+      const riddles = [
+        {
+          word: "Bánh Trung Thu",
+          hint: "Món ăn truyền thống, tròn như mặt trăng, có nhân ngọt hoặc mặn",
+          image: "./img/BanhTrungThu.jpg",
+          facts: [
+            "🥮 Bánh trung thu có nguồn gốc từ Trung Quốc, du nhập vào Việt Nam và được người Việt sáng tạo thêm nhiều hương vị riêng",
+            "🌕 Hình tròn của bánh tượng trưng cho sự đoàn viên, sum họp của gia đình",
+            "🎨 Có nhiều loại: bánh nướng, bánh dẻo, bánh Bắc, bánh Nam với vô vàn hương vị",
+            "👨‍👩‍👧‍👦 Bánh trung thu là món quà gắn kết tình thân và tình bạn trong dịp Tết Trung Thu",
+          ],
+        },
+        {
+          word: "Đèn Lồng",
+          hint: "Đồ vật phát sáng, nhiều màu sắc, trẻ em rước trong đêm trăng",
+          image: "./img/DenLong.jpg",
+          facts: [
+            "🏮 Đèn lồng tượng trưng cho ánh sáng, sự may mắn và niềm vui tuổi thơ",
+            "🎨 Có nhiều hình dạng: ngôi sao, con cá, con thỏ, hình vuông, hình tròn",
+            "🕯️ Truyền thống dùng nến, hiện nay có đèn pin và đèn LED an toàn hơn",
+            "👶 Rước đèn là hoạt động yêu thích nhất của trẻ em trong đêm Trung Thu",
+          ],
+        },
+        {
+          word: "Chú Cuội",
+          hint: "Nhân vật truyền thuyết sống trên mặt trăng, ngồi dưới gốc cây đa",
+          image: "./img/ChuCuoi.png",
+          facts: [
+            "🌳 Chú Cuội là nhân vật trong truyền thuyết dân gian Việt Nam gắn với Tết Trung Thu",
+            "🌕 Chú ôm cây đa bay lên mặt trăng vì cây có phép màu chữa bệnh",
+            "👀 Người ta tin rằng đêm trăng rằm có thể nhìn thấy bóng Chú Cuội trên mặt trăng",
+            "💔 Câu chuyện về lòng hiếu thảo và nỗi nhớ nhà của Chú Cuội rất cảm động",
+          ],
+        },
+        {
+          word: "Chị Hằng",
+          hint: "Nữ thần xinh đẹp sống trên cung trăng, có người bạn là thỏ ngọc",
+          image: "./img/ChiHang.png",
+          facts: [
+            "👸 Chị Hằng là nhân vật trong truyền thuyết dân gian gắn liền với Trung Thu",
+            "💊 Chị uống nhầm thuốc trường sinh nên bay lên cung trăng và sống mãi ở đó",
+            "🐰 Chị có người bạn là Thỏ Ngọc, luôn giã thuốc trường sinh",
+            "💃 Đêm Trung Thu, người ta thường ngắm trăng và tưởng tượng Chị Hằng đang múa",
+          ],
+        },
+        {
+          word: "Thỏ Ngọc",
+          hint: "Con vật trắng muốt, sống trên mặt trăng, luôn giã thuốc",
+          image: "./img/ThoNgoc.png",
+          facts: [
+            "🐇 Thỏ Ngọc là bạn thân của Chị Hằng trên cung trăng",
+            "💊 Thỏ luôn giã thuốc trường sinh bằng cối và chày ngọc",
+            "🌕 Nhiều người tin rằng những vết đen trên mặt trăng là hình ảnh của Thỏ Ngọc",
+            "🎨 Hình ảnh thỏ trắng là biểu tượng phổ biến trong nghệ thuật Trung Thu",
+          ],
+        },
+        {
+          word: "Múa Lân",
+          hint: "Con vật thần thoại, múa nhảy trong lễ hội, có màu sắc rực rỡ",
+          image: "./img/MuaLan.png",
+          facts: [
+            "🦁 Múa lân là nghệ thuật truyền thống thường xuất hiện trong dịp Trung Thu",
+            "🎭 Lân tượng trưng cho sự may mắn, tài lộc và niềm vui",
+            "🥁 Múa lân luôn đi kèm với tiếng trống, chiêng, chũm chọe sôi động",
+            "👥 Cần ít nhất 2 người để múa: một người đầu lân, một người đuôi lân",
+          ],
+        },
+        {
+          word: "Trống",
+          hint: "Nhạc cụ gõ, phát ra âm thanh vang dội trong đêm hội",
+          image: "./img/Trong.jpg",
+          facts: [
+            "🥁 Trống là nhạc cụ không thể thiếu trong các lễ hội Trung Thu",
+            "🎵 Tiếng trống tạo nhịp điệu cho múa lân và các tiết mục biểu diễn",
+            "🎨 Trống Việt Nam có nhiều loại: trống chầu, trống bổng, trống cơm...",
+            "👂 Âm thanh trống vang xa, báo hiệu lễ hội đang diễn ra sôi nổi",
+          ],
+        },
+        {
+          word: "Mặt Trăng",
+          hint: "Thiên thể sáng nhất trên bầu trời đêm, tròn đầy vào rằm tháng 8",
+          image: "./img/MatTrang.png",
+          facts: [
+            "🌕 Mặt trăng rằm tháng 8 âm lịch thường sáng và tròn nhất trong năm",
+            "✨ Người Việt coi ánh trăng đêm rằm Trung Thu là biểu tượng của đoàn viên",
+            "👨‍👩‍👧‍👦 Ngắm trăng cùng gia đình là truyền thống đẹp của người Việt",
+            "📖 Có vô số thơ ca, truyện kể về vẻ đẹp của trăng Trung Thu",
+          ],
+        },
+        {
+          word: "Đèn Ông Sao",
+          hint: "Đèn ngôi sao năm cánh, trẻ em rước đi trong đêm Trung thu",
+          image: "./img/DenOngSao.webp",
+          facts: [
+            "⭐ Đèn ông sao là loại đèn Trung thu truyền thống phổ biến nhất ở Việt Nam",
+            "🪵 Được làm bằng khung tre, dán giấy bóng kính nhiều màu rực rỡ",
+            "🎶 Trẻ em thường cầm đèn ông sao đi rước đèn và ca hát trong đêm rằm",
+            "🌕 Đèn ông sao tượng trưng cho niềm vui, ánh sáng và ước mơ tuổi thơ dưới trăng Trung Thu",
+          ],
+        },
+        {
+          word: "Mâm ngũ quả",
+          hint: "Đồ cúng truyền thống, xếp thành mâm cỗ nhiều màu sắc",
+          image: "./img/MamNguQua.jpg",
+          facts: [
+            "🍎 Mâm cỗ Trung Thu luôn có nhiều loại trái cây tươi ngon",
+            "🍐 Các loại trái cây phổ biến: bưởi, na, hồng, chuối, nho...",
+            "🎨 Trái cây được bày biện đẹp mắt, tạo hình con vật, hoa lá cho trẻ em thích thú",
+            "🙏 Cúng trái cây thể hiện lòng biết ơn với trời đất và tổ tiên",
+          ],
+        },
+      ];
+
+      let currentRiddleIndex = 0;
+      let currentTeam = 1;
+      let scores = [0, 0, 0];
+      let timeLeft = 60;
+      let timerInterval = null;
+      let currentView = "card";
+
+      function switchView(view) {
+        currentView = view;
+
+        // Update view buttons
+        document
+          .querySelectorAll(".view-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        event.target.classList.add("active");
+
+        // Update views
+        document.querySelector(".card-view").classList.remove("active");
+        document.querySelector(".timer-view").classList.remove("active");
+        document.querySelector(".reveal-view").classList.remove("active");
+        document.querySelector(".gameover-view").classList.remove("active");
+
+        if (view === "card") {
+          document.querySelector(".card-view").classList.add("active");
+        } else if (view === "timer") {
+          document.querySelector(".timer-view").classList.add("active");
+        }
+      }
+
+      function updateTeamDisplay() {
+        document.querySelectorAll(".team").forEach((team, index) => {
+          team.classList.remove("active");
+          if (index + 1 === currentTeam) {
+            team.classList.add("active");
+          }
+        });
+
+        document.getElementById("currentTeamCard").textContent = currentTeam;
+        document.getElementById("currentTeamTimer").textContent = currentTeam;
+      }
+
+      function drawCard() {
+        if (currentRiddleIndex >= riddles.length) {
+          showGameOver();
+          return;
+        }
+
+        const riddle = riddles[currentRiddleIndex];
+        document.getElementById("cardTitle").textContent = riddle.word;
+        document.getElementById("cardHint").textContent = riddle.hint;
+        document.getElementById("cardImage").src = riddle.image;
+
+        updateTeamDisplay();
+      }
+
+      function startTimer() {
+        if (timerInterval) return;
+
+        timeLeft = 60;
+        document.getElementById("timer").textContent = timeLeft;
+        document.getElementById("timer").classList.remove("warning");
+        document.getElementById("startBtn").disabled = true;
+
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          document.getElementById("timer").textContent = timeLeft;
+
+          if (timeLeft <= 10) {
+            document.getElementById("timer").classList.add("warning");
+          }
+
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            showReveal();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById("startBtn").disabled = false;
+        }
+      }
+
+      // <CHANGE> Changed pause to skip function
+      function skipQuestion() {
+        stopTimer();
+        showReveal();
+      }
+
+      function correctGuess() {
+        stopTimer();
+        document.getElementById("teamModal").classList.add("active");
+      }
+
+      function awardPoint(team) {
+        scores[team - 1]++;
+        document.getElementById(`score${team}`).textContent = scores[team - 1];
+        document.getElementById("teamModal").classList.remove("active");
+        showReveal();
+      }
+
+      // <CHANGE> Added reveal screen function
+      function showReveal() {
+        const riddle = riddles[currentRiddleIndex];
+
+        document.getElementById("revealTitle").textContent = riddle.word;
+        document.getElementById("revealImage").src = riddle.image;
+
+        const infoList = document.getElementById("revealInfo");
+        infoList.innerHTML = "";
+        riddle.facts.forEach((fact) => {
+          const li = document.createElement("li");
+          li.textContent = fact;
+          infoList.appendChild(li);
+        });
+
+        // Switch to reveal view
+        document.querySelector(".card-view").classList.remove("active");
+        document.querySelector(".timer-view").classList.remove("active");
+        document.querySelector(".reveal-view").classList.add("active");
+
+        // Update view toggle buttons
+        document
+          .querySelectorAll(".view-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+      }
+
+      function nextRound() {
+        currentRiddleIndex++;
+        currentTeam = (currentTeam % 3) + 1;
+
+        if (currentRiddleIndex >= riddles.length) {
+          showGameOver();
+          return;
+        }
+
+        // Reset to card view
+        document.querySelector(".reveal-view").classList.remove("active");
+        document.querySelector(".card-view").classList.add("active");
+        document.querySelectorAll(".view-btn")[0].classList.add("active");
+
+        document.getElementById("cardTitle").textContent = "---";
+        document.getElementById("cardHint").textContent =
+          'Nhấn "Bốc Thẻ" để bắt đầu';
+        document.getElementById("cardImage").src = "./img/BocThe.png";
+        document.getElementById("timer").textContent = "60";
+        document.getElementById("timer").classList.remove("warning");
+        document.getElementById("startBtn").disabled = false;
+
+        updateTeamDisplay();
+      }
+
+      // <CHANGE> Added game over screen function
+      function showGameOver() {
+        document.querySelector(".card-view").classList.remove("active");
+        document.querySelector(".timer-view").classList.remove("active");
+        document.querySelector(".reveal-view").classList.remove("active");
+        document.querySelector(".gameover-view").classList.add("active");
+
+        // Update view toggle buttons
+        document
+          .querySelectorAll(".view-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+
+        // Find winner
+        const maxScore = Math.max(...scores);
+        const winners = scores
+          .map((score, index) => (score === maxScore ? index + 1 : null))
+          .filter((x) => x !== null);
+
+        // Display final scores
+        const finalScoresDiv = document.getElementById("finalScores");
+        finalScoresDiv.innerHTML = "";
+
+        for (let i = 0; i < 3; i++) {
+          const teamDiv = document.createElement("div");
+          teamDiv.className = "final-team";
+          if (winners.includes(i + 1)) {
+            teamDiv.classList.add("winner");
+          }
+
+          teamDiv.innerHTML = `
+                    <h3>Đội ${i + 1}</h3>
+                    <div class="final-score">${scores[i]}</div>
+                    ${
+                      winners.includes(i + 1)
+                        ? '<div class="winner-badge">🏆</div>'
+                        : ""
+                    }
+                `;
+
+          finalScoresDiv.appendChild(teamDiv);
+        }
+      }
+
+      function restartGame() {
+        currentRiddleIndex = 0;
+        currentTeam = 1;
+        scores = [0, 0, 0];
+        timeLeft = 60;
+
+        document.getElementById("score1").textContent = "0";
+        document.getElementById("score2").textContent = "0";
+        document.getElementById("score3").textContent = "0";
+
+        document.querySelector(".gameover-view").classList.remove("active");
+        document.querySelector(".card-view").classList.add("active");
+        document.querySelectorAll(".view-btn")[0].classList.add("active");
+
+        document.getElementById("cardTitle").textContent = "---";
+        document.getElementById("cardHint").textContent =
+          'Nhấn "Bốc Thẻ" để bắt đầu';
+        document.getElementById("cardImage").src = "./img/BocThe.png";
+
+        updateTeamDisplay();
+      }
+
+      // Initialize
+      updateTeamDisplay();
+    </script>
+  </body>
+</html>
